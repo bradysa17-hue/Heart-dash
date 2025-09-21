@@ -1,0 +1,324 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+  <title>Heart Dash ❤️ — Full Edition</title>
+  <meta name="theme-color" content="#0f1226" />
+  <style>
+    :root{--bg:#0f1226;--card:#181b34;--accent:#ff3b71;--accent2:#ff8fb3;--text:#f6f7fb;--muted:#a7acc5}
+    .skin-neon{--bg:#050014;--card:#0b0528;--accent:#00e6a8;--accent2:#32a8ff;--text:#f6fff9}
+    .skin-pastel{--bg:#fff7fb;--card:#fff1f6;--accent:#ff7aa2;--accent2:#ffd1e6;--text:#1b1b2f;--muted:#6b6f86}
+    .skin-retro{--bg:#1a1a1a;--card:#242424;--accent:#ffb400;--accent2:#ff6b6b;--text:#fff9ec}
+    *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+    html,body{height:100%;margin:0;font-family:ui-rounded,system-ui,Segoe UI,Roboto,Helvetica,Arial}
+    body{background:radial-gradient(1200px 800px at 50% -10%,rgba(255,255,255,0.02),var(--bg));color:var(--text);overflow:hidden}
+    .wrap{position:relative;height:100%;width:100%}
+    header{position:absolute;top:0;left:0;right:0;display:flex;align-items:center;justify-content:space-between;padding:12px 14px;z-index:9}
+    .pill{background:rgba(255,255,255,0.04);padding:8px 12px;border-radius:999px;font-weight:700}
+    #arena{position:absolute;inset:0;overflow:hidden;touch-action:manipulation}
+    .card{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:20px;text-align:center}
+    .row{display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap}
+    .btn{padding:12px 16px;border-radius:14px;border:none;background:linear-gradient(180deg,var(--accent),var(--accent2));color:#fff;font-weight:800}
+    .btn.secondary{background:transparent;border:1px solid rgba(255,255,255,0.10)}
+    .heart{position:absolute;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:28px;user-select:none}
+    .pop{position:absolute;font-weight:900;text-shadow:0 2px 10px rgba(0,0,0,.35);pointer-events:none}
+    .footer{position:absolute;bottom:10px;left:0;right:0;display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:12px}
+    .settings{display:flex;gap:8px;align-items:center}
+    label{font-weight:700}
+    select,input[type=range],input[type=text]{padding:8px;border-radius:10px;border:none}
+    .split{display:flex;height:100%}
+    .pane{flex:1;position:relative}
+    .playerHud{position:absolute;top:12px;left:12px;display:flex;gap:8px;background:rgba(0,0,0,0.2);padding:6px 10px;border-radius:10px}
+    .modal{position:fixed;inset:12% 6%;background:var(--card);border-radius:14px;padding:12px;box-shadow:0 18px 40px rgba(0,0,0,.5);z-index:50;color:var(--text)}
+    .hidden{display:none !important}
+    .leader-table{width:100%;border-collapse:collapse}
+    .leader-table td{padding:6px 8px;border-bottom:1px solid rgba(255,255,255,0.03)}
+  </style>
+</head>
+<body>
+  <div class="wrap" id="appRoot">
+    <header>
+      <div class="pill" id="mainHud">Score: <span id="scoreVal">0</span> • Time: <span id="timeVal">60</span>s</div>
+      <div style="display:flex;gap:8px;align-items:center">
+        <select id="skinSelect" title="Skins">
+          <option value="default">Default</option>
+          <option value="neon">Neon</option>
+          <option value="pastel">Pastel</option>
+          <option value="retro">Retro</option>
+        </select>
+        <select id="soundPack" title="Sound packs">
+          <option value="default">SFX Default</option>
+          <option value="8bit">8-bit</option>
+          <option value="soft">Soft</option>
+          <option value="none">None</option>
+        </select>
+        <button id="leaderBtn" class="pill">Leaderboard</button>
+        <button id="pauseBtn" class="pill">Pause</button>
+      </div>
+    </header>
+
+    <main id="arena"></main>
+
+    <section id="start" class="card">
+      <div style="font-weight:800">Heart Dash — Full Edition</div>
+      <h1 style="margin:0">Leaderboards, Skins, Sounds & PWA</h1>
+      <p style="margin:0;color:var(--muted)">Pick settings, tap hearts, and climb the leaderboard. Installable as a PWA from your browser menu.</p>
+
+      <div class="row">
+        <label>Player name
+          <input id="playerName" type="text" placeholder="Your name (saved)">
+        </label>
+        <label>Mode
+          <select id="modeSelect">
+            <option value="single">Single Player</option>
+            <option value="couples">Couples (split-screen)</option>
+          </select>
+        </label>
+
+        <label>Round Length
+          <select id="lengthSelect">
+            <option value="30">Short (30s)</option>
+            <option value="60" selected>Normal (60s)</option>
+            <option value="120">Long (120s)</option>
+          </select>
+        </label>
+
+        <label>Difficulty
+          <select id="diffSelect">
+            <option value="easy">Easy</option>
+            <option value="normal" selected>Normal</option>
+            <option value="hard">Hard</option>
+          </select>
+        </label>
+      </div>
+
+      <div class="row">
+        <label>Emoji Pack
+          <select id="emojiPack">
+            <option value="hearts">Hearts</option>
+            <option value="cute">Cute (🍪🌈🍓)</option>
+            <option value="silly">Silly (👽💩🤖)</option>
+            <option value="custom">Custom (type below)</option>
+          </select>
+        </label>
+        <input id="customEmojiInput" placeholder="Add emoji separated by commas" style="min-width:200px;display:none">
+      </div>
+
+      <div class="row">
+        <label>Power-ups: <input type="checkbox" id="powerups" checked> On</label>
+        <label>Haptics: <input type="checkbox" id="vibe" checked></label>
+        <label>Sound: <input type="checkbox" id="sound" checked></label>
+      </div>
+
+      <div class="row">
+        <button class="btn" id="startBtn">Start Game</button>
+        <button class="btn secondary" id="demoBtn">Demo Mode</button>
+      </div>
+
+      <div class="footer">Tip: Install as a PWA (Add to Home screen) for the best phone experience.</div>
+    </section>
+
+    <section id="paused" class="card hidden"><h1>Paused</h1><div class="row"><button id="resume" class="btn">Resume</button><button id="restart" class="btn secondary">Restart</button></div></section>
+
+    <section id="over" class="card hidden"><h1 id="overTitle">Game Over</h1><p>Your score: <strong id="finalScore">0</strong></p><div class="row"><button id="playAgain" class="btn">Play Again</button><button id="shareBtn" class="btn secondary">Share</button></div></section>
+
+    <div id="leaderModal" class="modal hidden">
+      <h3>Leaderboard — Top Scores</h3>
+      <table class="leader-table" id="leaderTable"></table>
+      <div style="margin-top:8px;display:flex;gap:8px;justify-content:flex-end"><button id="closeLeader" class="btn secondary">Close</button></div>
+    </div>
+
+  </div>
+
+  <script>
+    // === CONFIG ===
+    // If you deploy the leaderboard server, put its base URL here like: 'https://yourdomain.com'
+    const SERVER_URL = ''; // <-- set this to your deployed leaderboard server (optional)
+
+    /********** PWA manifest + service worker registration (inline blobs) **********/
+    (function registerPWA(){
+      try{
+        const manifest = {name:'Heart Dash',short_name:'HeartDash',icons:[{src:'icon-192.png',sizes:'192x192',type:'image/png'},{src:'icon-512.png',sizes:'512x512',type:'image/png'}],start_url:'.',display:'standalone',background_color:'#0f1226',theme_color:'#0f1226'};
+        const blob = new Blob([JSON.stringify(manifest)], {type:'application/json'});
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('link'); link.rel='manifest'; link.href=url; document.head.appendChild(link);
+      }catch(e){console.warn(e)}
+
+      if('serviceWorker' in navigator){
+        const swCode = `self.addEventListener('install', e=>{ self.skipWaiting(); }); self.addEventListener('activate', e=>{ e.waitUntil(self.clients.claim()); }); self.addEventListener('fetch', e=>{ e.respondWith(fetch(e.request).catch(()=>caches.match('/'))); });`;
+        const swBlob = new Blob([swCode], {type:'application/javascript'});
+        const swUrl = URL.createObjectURL(swBlob);
+        navigator.serviceWorker.register(swUrl).then(()=>console.log('SW registered')).catch(()=>{});
+      }
+    })();
+
+    /********** Game (enhanced) **********/
+    const arena = document.getElementById('arena');
+    const start = document.getElementById('start');
+    const paused = document.getElementById('paused');
+    const over = document.getElementById('over');
+    const scoreVal = document.getElementById('scoreVal');
+    const timeVal = document.getElementById('timeVal');
+    const modeSelect = document.getElementById('modeSelect');
+    const lengthSelect = document.getElementById('lengthSelect');
+    const diffSelect = document.getElementById('diffSelect');
+    const emojiPack = document.getElementById('emojiPack');
+    const customEmojiInput = document.getElementById('customEmojiInput');
+    const powerupsToggle = document.getElementById('powerups');
+    const vibe = document.getElementById('vibe');
+    const soundToggle = document.getElementById('sound');
+    const skinSelect = document.getElementById('skinSelect');
+    const leaderBtn = document.getElementById('leaderBtn');
+    const leaderModal = document.getElementById('leaderModal');
+    const leaderTable = document.getElementById('leaderTable');
+    const closeLeader = document.getElementById('closeLeader');
+    const playerNameInput = document.getElementById('playerName');
+    const soundPack = document.getElementById('soundPack');
+
+    let settings = {mode:'single', time:60, diff:'normal', emojis:['💖','💗','💘'], powerups:true, sound:true, vibe:true, skin:'default', soundPack:'default'};
+    let state = {running:false, score:0, time:60, lives:3, spawnEvery:700, speed:75, maxHearts:6, hearts:[], raf:null,lastTs:0,lastSpawn:0,_frozen:false,_double:false};
+
+    // load saved player name if present
+    try{ const saved = localStorage.getItem('heartdash_name'); if(saved) playerNameInput.value = saved; }catch(e){}
+
+    // WebAudio for short SFX (beep/pop) supports simple packs
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    let audCtx = null;
+    function playBeep(freq=880, duration=0.06){ if(!settings.sound) return; try{ if(!audCtx) audCtx = new AudioCtx(); const o = audCtx.createOscillator(); const g = audCtx.createGain(); o.type = settings.soundPack === '8bit' ? 'square' : 'sine'; o.frequency.value = freq; g.gain.value = settings.soundPack === 'soft' ? 0.035 : 0.06; o.connect(g); g.connect(audCtx.destination); o.start(); o.stop(audCtx.currentTime+duration); o.onended=null; }catch(e){} }
+
+    function setDifficulty(d){ if(d==='easy'){state.spawnEvery=900;state.speed=55;state.maxHearts=4} if(d==='normal'){state.spawnEvery=700;state.speed=75;state.maxHearts=6} if(d==='hard'){state.spawnEvery=520;state.speed=95;state.maxHearts=8} }
+
+    // skins
+    skinSelect.addEventListener('change', ()=>{ const v=skinSelect.value; const root=document.getElementById('appRoot'); root.classList.remove('skin-neon','skin-pastel','skin-retro'); if(v==='neon') root.classList.add('skin-neon'); if(v==='pastel') root.classList.add('skin-pastel'); if(v==='retro') root.classList.add('skin-retro'); settings.skin=v; });
+
+    // sound pack selection
+    soundPack.addEventListener('change', ()=>{ settings.soundPack = soundPack.value; });
+
+    emojiPack.addEventListener('change',()=>{ if(emojiPack.value==='hearts'){ settings.emojis=['💖','💗','💘']; customEmojiInput.style.display='none' } else if(emojiPack.value==='cute'){ settings.emojis=['🍪','🌈','🍓']; customEmojiInput.style.display='none' } else if(emojiPack.value==='silly'){ settings.emojis=['👽','💩','🤖']; customEmojiInput.style.display='none' } else { customEmojiInput.style.display='inline-block' } });
+    customEmojiInput.addEventListener('input', ()=>{ const val = customEmojiInput.value.split(',').map(s=>s.trim()).filter(Boolean); if(val.length) settings.emojis = val; });
+
+    document.getElementById('startBtn').addEventListener('click', ()=>{
+      // save player name
+      try{ const nm = (playerNameInput.value || 'Anon').slice(0,12); localStorage.setItem('heartdash_name', nm); }catch(e){}
+      settings.mode = modeSelect.value; settings.time = parseInt(lengthSelect.value,10); settings.diff = diffSelect.value; settings.powerups = powerupsToggle.checked; settings.sound = soundToggle.checked; settings.vibe = vibe.checked; settings.skin = skinSelect.value; settings.soundPack = soundPack.value;
+      if(emojiPack.value==='custom' && customEmojiInput.value.trim()) settings.emojis = customEmojiInput.value.split(',').map(s=>s.trim()).filter(Boolean);
+      startGame();
+    });
+    document.getElementById('demoBtn').addEventListener('click', ()=>{ settings.mode='single'; settings.time=20; startGame(); });
+    document.getElementById('pauseBtn').addEventListener('click', ()=>{ if(!state.running) return; state.running=false; paused.classList.remove('hidden'); });
+    document.getElementById('resume').addEventListener('click', ()=>{ paused.classList.add('hidden'); state.running=true; state.lastTs=performance.now(); requestWake(); loop(state.lastTs); });
+    document.getElementById('restart').addEventListener('click', ()=>{ location.reload(); });
+    document.getElementById('playAgain').addEventListener('click', ()=>{ location.reload(); });
+
+    // Leaderboard (localStorage + optional remote)
+    const LB_KEY = 'heartdash_leaderboard_v1';
+    function readLeaderboard(){ try{ const raw = localStorage.getItem(LB_KEY); return raw? JSON.parse(raw): []; }catch{return []} }
+    function writeLeaderboard(list){ try{ localStorage.setItem(LB_KEY, JSON.stringify(list)); }catch{} }
+    function addToLeaderboard(name,score){ const list = readLeaderboard(); list.push({name,score,date:Date.now()}); list.sort((a,b)=>b.score-a.score); const trimmed = list.slice(0,20); writeLeaderboard(trimmed); }
+    leaderBtn.addEventListener('click', ()=>{ renderLeaderboard(); leaderModal.classList.remove('hidden'); });
+    closeLeader.addEventListener('click', ()=>{ leaderModal.classList.add('hidden'); });
+    function renderLeaderboard(){ // try remote first
+      if(SERVER_URL){
+        fetch(SERVER_URL.replace(/\/$/,'') + '/scores').then(r=>r.ok? r.json(): Promise.reject()).then(list=>{
+          leaderTable.innerHTML = '<tr><td><strong>#</strong></td><td><strong>Name</strong></td><td><strong>Score</strong></td></tr>' + list.map((r,i)=>`<tr><td>${i+1}</td><td>${escapeHtml(r.name||'Anon')}</td><td>${r.score}</td></tr>`).join('');
+        }).catch(()=>{ // fallback local
+          const list = readLeaderboard();
+          leaderTable.innerHTML = '<tr><td><strong>#</strong></td><td><strong>Name</strong></td><td><strong>Score</strong></td></tr>' + list.map((r,i)=>`<tr><td>${i+1}</td><td>${escapeHtml(r.name||'Anon')}</td><td>${r.score}</td></tr>`).join('');
+        });
+      } else {
+        const list = readLeaderboard();
+        leaderTable.innerHTML = '<tr><td><strong>#</strong></td><td><strong>Name</strong></td><td><strong>Score</strong></td></tr>' + list.map((r,i)=>`<tr><td>${i+1}</td><td>${escapeHtml(r.name||'Anon')}</td><td>${r.score}</td></tr>`).join('');
+      }
+    }
+
+    function escapeHtml(s){ return String(s).replace(/[&<>\"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;',\"'\":\"&#39;\"})[c]); }
+
+    function resetState(){ cancelAnimationFrame(state.raf); state.hearts.forEach(h=>h.el.remove()); state.hearts=[]; state.score=0; state.time=settings.time; scoreVal.textContent='0'; timeVal.textContent=state.time; state.running=false; state.lastSpawn=0; setDifficulty(settings.diff); }
+
+    function requestWake(){ try{ if('wakeLock' in navigator) navigator.wakeLock.request('screen'); }catch(e){} }
+    function vibrate(ms){ if(settings.vibe && navigator.vibrate) navigator.vibrate(ms); }
+
+    function spawnHeart(side='both'){
+      if(state.hearts.length >= state.maxHearts) return;
+      const el=document.createElement('div'); el.className='heart power';
+      const emoji = Math.random()<.06? '💎' : settings.emojis[Math.floor(Math.random()*settings.emojis.length)];
+      const size = emoji==='💎'?64: (42 + Math.random()*26);
+      el.textContent = emoji; el.style.width=size+'px'; el.style.height=size+'px'; el.style.fontSize=(size*.6)+'px'; el.style.lineHeight=1;
+
+      const w = arena.clientWidth; const h = arena.clientHeight;
+      let minX=8, maxX=w-size-8;
+      if(settings.mode==='couples'){
+        if(side==='left'){ minX = 8; maxX = (w/2)-size-8; }
+        else if(side==='right'){ minX = (w/2)+8; maxX = w-size-8; }
+        else { if(Math.random()<.5){ minX=8; maxX=(w/2)-size-8; } else { minX=(w/2)+8; maxX=w-size-8; } }
+      }
+      const x = minX + Math.random()*(Math.max(1,maxX-minX)); const y = h + size; el.style.left = x+'px'; el.style.top = y+'px'; arena.appendChild(el);
+      const speed = state.speed + Math.random()*50; const spin = (Math.random()>.5?1:-1)*(0.2+Math.random()*0.6);
+      const heart = {el,x,y,speed,spin,hit:false,emoji,rare:emoji==='💎'};
+      el.addEventListener('pointerdown', (ev)=>{ if(heart.hit) return; heart.hit=true; ev.stopPropagation(); onHit(heart); }, {passive:true});
+      state.hearts.push(heart);
+    }
+
+    function spawnPowerUp(){ if(!settings.powerups) return; const types = ['freeze','double','life']; const t = types[Math.floor(Math.random()*types.length)]; const el=document.createElement('div'); el.className='heart'; const size=56; el.style.width=size+'px'; el.style.height=size+'px'; el.style.fontSize='24px'; if(t==='freeze'){ el.textContent='❄️' } if(t==='double'){ el.textContent='✨' } if(t==='life'){ el.textContent='💙' } const w=arena.clientWidth; const h=arena.clientHeight; const x = 20 + Math.random()*(w-80); const y = h + size; el.style.left=x+'px'; el.style.top=y+'px'; arena.appendChild(el); const speed = 60 + Math.random()*40; const pu = {el,x,y,speed,spin:0,hit:false,type:t,power:true}; el.addEventListener('pointerdown',(ev)=>{ if(pu.hit) return; pu.hit=true; ev.stopPropagation(); onPower(pu); },{passive:true}); state.hearts.push(pu); }
+
+    function onHit(h){ h.el.style.transition='transform .12s ease, opacity .12s ease'; h.el.style.transform='scale(.1) rotate(0.5turn)'; h.el.style.opacity='0'; addScore(h.rare?5:1); vibrate(h.rare?35:12); playBeep(h.rare?1200:880); setTimeout(()=>h.el.remove(),140); }
+    function onPower(p){ const t = p.type; p.el.style.transition='transform .12s ease, opacity .12s ease'; p.el.style.transform='scale(.1)'; p.el.style.opacity='0'; if(t==='freeze'){ freezeTime(); } else if(t==='double'){ activateDouble(); } else if(t==='life'){ state.lives = Math.min(5, state.lives+1); } playBeep(520,0.08); setTimeout(()=>p.el.remove(),120); }
+
+    function freezeTime(){ state._frozen = true; flash('#8fe6ff'); setTimeout(()=>{ state._frozen=false; },2500); }
+    function activateDouble(){ state._double = true; flash('#ffd86b'); setTimeout(()=>{ state._double=false; },6000); }
+    function addScore(val){ const extra = state._double? val : 0; state.score += val + extra; scoreVal.textContent = state.score; }
+    function miss(){ state.lives -= 1; vibrate(40); flash('#ff6b6b'); if(state.lives<=0) gameOver(); }
+    function popText(txt,el){ const p=document.createElement('div'); p.className='pop'; p.textContent=txt; arena.appendChild(p); const rect = el.getBoundingClientRect(); const a = arena.getBoundingClientRect(); p.style.left = (rect.left + rect.width/2 - a.left - 10)+'px'; p.style.top = (rect.top + rect.height/2 - a.top - 10)+'px'; p.animate([{transform:'translate(-50%,-10px) scale(1)',opacity:1},{transform:'translate(-50%,-40px) scale(1.1)',opacity:0}],{duration:700,easing:'ease-out'}).onfinish=()=>p.remove(); }
+    function flash(color){ const f=document.createElement('div'); f.style.position='absolute'; f.style.inset='0'; f.style.background=color; f.style.opacity='0.12'; f.style.pointerEvents='none'; arena.appendChild(f); f.animate([{opacity:.12},{opacity:0}],{duration:260}).onfinish=()=>f.remove(); }
+
+    function loop(ts){ if(!state.running){ state.lastTs=ts; state.raf=requestAnimationFrame(loop); return; } const dt = Math.min(40, ts - (state.lastTs||ts)); state.lastTs = ts; if(!state._frozen){ state.lastSpawn += dt; if(state.lastSpawn >= state.spawnEvery){ state.lastSpawn = 0; if(settings.mode==='couples'){ spawnHeart(Math.random()<.5?'left':'right'); } else spawnHeart(); if(Math.random()<0.12) spawnPowerUp(); } for(let i=state.hearts.length-1;i>=0;i--){ const h=state.hearts[i]; if(h.hit){ state.hearts.splice(i,1); continue; } h.y -= (h.speed * dt/1000); h.x += Math.sin(ts/400 + i)*0.4; h.el.style.transform = `translate(${h.x}px, ${h.y}px) rotate(${h.spin*(ts/1000)}turn)`; if(h.y < -100){ h.el.remove(); state.hearts.splice(i,1); miss(); } } }
+      state.time -= dt/1000; timeVal.textContent = Math.max(0, Math.ceil(state.time)); if(state.time<=0) return endGame(); state.raf = requestAnimationFrame(loop);
+    }
+
+    function endGame(){ state.running=false; document.getElementById('finalScore').textContent=state.score; start.classList.add('hidden'); paused.classList.add('hidden'); over.classList.remove('hidden'); promptLeaderboardEntry(); }
+
+    function gameOver(){ endGame(); }
+
+    async function promptLeaderboardEntry(){
+      // record locally first
+      const name = (localStorage.getItem('heartdash_name') || 'Anon').slice(0,12);
+      addToLeaderboard(name, state.score);
+      // if SERVER_URL configured, POST the score
+      if(SERVER_URL){
+        try{
+          await fetch(SERVER_URL.replace(/\/$/,'') + '/scores', {
+            method:'POST',
+            headers:{ 'Content-Type':'application/json' },
+            body: JSON.stringify({ name, score: state.score })
+          });
+        }catch(e){ console.warn('Remote leaderboard failed', e); }
+      }
+      // show leaderboard
+      renderLeaderboard();
+      leaderModal.classList.remove('hidden');
+    }
+
+    function startGame(){ resetState(); arena.innerHTML=''; if(settings.mode==='couples'){ arena.classList.add('split'); } else { arena.classList.remove('split'); } const root=document.getElementById('appRoot'); root.classList.remove('skin-neon','skin-pastel','skin-retro'); if(settings.skin==='neon') root.classList.add('skin-neon'); if(settings.skin==='pastel') root.classList.add('skin-pastel'); if(settings.skin==='retro') root.classList.add('skin-retro'); state.running=true; state.time=settings.time; state.lives=3; state.score=0; scoreVal.textContent='0'; timeVal.textContent=state.time; setDifficulty(settings.diff); requestWake(); state.lastTs=performance.now(); loop(state.lastTs); }
+
+    // simple ripple feedback
+    arena.addEventListener('pointerdown',(e)=>{ if(!state.running) return; const r=document.createElement('div'); r.style.position='absolute'; r.style.width='20px'; r.style.height='20px'; r.style.borderRadius='50%'; r.style.border='2px solid rgba(255,255,255,.45)'; const b=arena.getBoundingClientRect(); r.style.left=(e.clientX-b.left-10)+'px'; r.style.top=(e.clientY-b.top-10)+'px'; arena.appendChild(r); r.animate([{transform:'scale(1)',opacity:0.9},{transform:'scale(2.4)',opacity:0}],{duration:360}).onfinish=()=>r.remove(); },{passive:true});
+
+    // initial reset
+    resetState();
+    renderLeaderboard();
+
+    // share button
+    document.getElementById('shareBtn').addEventListener('click', async ()=>{ const text = `I scored ${state.score} on Heart Dash ❤️—think you can beat me?`; try{ if(navigator.share){ await navigator.share({title:'Heart Dash ❤️', text}); } else { await navigator.clipboard.writeText(text); alert('Score copied to clipboard! Paste it in a chat.'); } }catch{ alert('Share failed'); } });
+
+    // expose helper
+    window.heartDashHelpers = { exportAPKSteps: ()=>{
+      return `To make an APK: 1) Wrap this HTML in a simple Cordova/Capacitor project. 2) Place this file as index.html, add icons, then build for Android. Use Capacitor for easiest native integration. I can give step-by-step commands if you want.`;
+    }};
+
+    // visibility
+    document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==='visible' && state.running) requestWake(); });
+
+  </script>
+</body>
+</html>
